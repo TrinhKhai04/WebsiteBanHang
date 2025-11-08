@@ -1,0 +1,173 @@
+﻿@model Shipment
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = $"Shipment #{Model.Id}";
+    var ship = Model;
+    bool hasCoords = ship.FromLat.HasValue && ship.FromLng.HasValue && ship.ToLat.HasValue && ship.ToLng.HasValue;
+}
+
+<h2 class="mb-2">Shipment #@ship.Id</h2>
+<p class="mb-1">Đơn hàng: <b>#@ship.OrderId</b></p>
+<p class="mb-1">
+    Khách: <b>@ship.ToName</b> – @ship.ToPhone – @ship.ToAddress, @ship.ToWard, @ship.ToDistrict, @ship.ToProvince
+</p>
+<p class="mb-3">
+    Hãng: <b>@(ship.Carrier?.Name ?? "In-house")</b>
+    · Trạng thái: <span class="badge bg-secondary">@ship.Status</span>
+    · Mã vận đơn: <code>@(string.IsNullOrWhiteSpace(ship.TrackingCode) ? "(chưa có)" : ship.TrackingCode)</code>
+</p>
+
+@if (TempData["Success"] is string ok && !string.IsNullOrWhiteSpace(ok))
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<h5 class="mt-3">Mặt hàng</h5>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tên</th>
+                <th class="text-end">SL</th>
+                <th class="text-end">Đơn giá</th>
+                <th class="text-end">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var it in ship.Items)
+            {
+                var name = it.OrderDetail?.Product?.Name ?? "(sản phẩm)";
+                var qty = it.Quantity;
+                var price = it.OrderDetail?.Price ?? 0m;
+                <tr>
+                    <td>@name</td>
+                    <td class="text-end">@qty</td>
+                    <td class="text-end">@price.ToString("N0")</td>
+                    <td class="text-end">@((qty * price).ToString("N0"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-2">
+    Phí ship: <b>@ship.ShippingFee.ToString("N0") VND</b>
+    · COD: <b>@ship.CodAmount.ToString("N0") VND</b>
+    @if (ship.RouteDistanceKm.HasValue || ship.RouteEtaMin.HasValue)
+    {
+        <span class="text-muted">
+            · Lộ trình ≈ @ship.RouteDistanceKm?.ToString("0.0") km – @ship.RouteEtaMin?.ToString() phút
+        </span>
+    }
+</div>
+
+<div class="mt-3 d-flex gap-2 flex-wrap align-items-center">
+    <!-- Cập nhật trạng thái -->
+    <form asp-action="UpdateStatus" method="post" class="d-flex gap-2 flex-wrap">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@ship.Id" />
+        <div class="input-group" style="max-width:520px">
+            <select name="status" class="form-select">
+                @foreach (var s in new[] { "Packing", "ReadyForPickup", "Transit", "Delivered", "Failed", "Returned" })
+                {
+                    <option value="@s" selected="@(ship.Status == s)">@s</option>
+                }
+            </select>
+            <button class="btn btn-primary">Cập nhật</button>
+        </div>
+    </form>
+
+    <a class="btn btn-outline-secondary" asp-action="PackingSlip" asp-route-id="@ship.Id" target="_blank">In phiếu</a>
+
+    <!-- Tính lại lộ trình (form riêng, không lồng) -->
+    <form asp-action="RecalcRoute" method="post" class="d-inline">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@ship.Id" />
+        <button class="btn btn-outline-primary">Tính lại lộ trình</button>
+    </form>
+</div>
+
+<h5 class="mt-4">Nhật ký</h5>
+<ul class="list-group mb-4">
+    @foreach (var ev in ship.Events.OrderByDescending(x => x.EventTime))
+    {
+        <li class="list-group-item d-flex justify-content-between">
+            <span>@ev.Status – @ev.Note</span>
+            <small>@ev.EventTime.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+        </li>
+    }
+</ul>
+
+@if (hasCoords)
+{
+    <h5 class="mt-3">Bản đồ lộ trình</h5>
+    <div id="map" class="rounded border" style="height:420px;"></div>
+
+    <!-- Leaflet CSS/JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        (function () {
+            // Số dùng InvariantCulture để có dấu chấm thập phân
+            const fromLat = @Html.Raw(ship.FromLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            const fromLng = @Html.Raw(ship.FromLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            const toLat   = @Html.Raw(ship.ToLat.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            const toLng   = @Html.Raw(ship.ToLng.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+            const map = L.map('map').setView([fromLat, fromLng], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            L.marker([fromLat, fromLng]).addTo(map).bindPopup('<b>Kho gửi</b>');
+            L.marker([toLat, toLng]).addTo(map).bindPopup('<b>Người nhận</b>');
+
+            // Gọi endpoint server-side sử dụng OpenRouteService
+            const routeUrl = '@Url.Action("Route", new { id = ship.Id })';
+
+            fetch(routeUrl, { headers: { 'Accept': 'application/json' } })
+                .then(async r => {
+                    if (!r.ok) {
+                        const t = await r.text();
+                        throw new Error('Route ' + r.status + ': ' + t);
+                    }
+                    return r.json();
+                })
+                .then(data => {
+                    // data.path = [[lat,lng], ...]
+                    const latlngs = data.path.map(p => L.latLng(p[0], p[1]));
+                    const line = L.polyline(latlngs, { weight: 6, opacity: 0.9 }).addTo(map);
+                    map.fitBounds(line.getBounds());
+
+                    const info = document.createElement('div');
+                    info.className = 'mt-2 text-muted';
+                    info.innerHTML = `Quãng đường ≈ <b>${data.distanceKm} km</b> · Thời gian ≈ <b>${data.durationMin} phút</b>`;
+                    document.getElementById('map').after(info);
+                })
+                .catch(err => {
+                    console.warn(err);
+                    // Fallback: vẽ đường thẳng nếu ORS lỗi
+                    const line = L.polyline([[fromLat, fromLng], [toLat, toLng]], { weight: 5 }).addTo(map);
+                    map.fitBounds(line.getBounds());
+
+                    const warn = document.createElement('div');
+                    warn.className = 'mt-2 text-danger';
+                    warn.textContent = 'Không lấy được tuyến ORS: ' + err.message;
+                    document.getElementById('map').after(warn);
+                });
+        })();
+    </script>
+}
+else
+{
+    <div class="alert alert-warning">
+        Chưa có toạ độ để hiển thị bản đồ. Hãy kiểm tra kho (Warehouse Lat/Lng) và địa chỉ nhận.
+    </div>
+}

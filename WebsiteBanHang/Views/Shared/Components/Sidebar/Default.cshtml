@@ -1,0 +1,215 @@
+﻿@model (List<WebsiteBanHang.Models.Category>, List<WebsiteBanHang.Models.Brand>)
+
+@{
+    var categories = Model.Item1;
+    var brands = Model.Item2;
+
+    int? currentCategoryId = ViewBag.CurrentCategoryId;
+    int? currentBrandId = ViewBag.CurrentBrandId;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+    /* 🌈 Font tổng thể */
+    * {
+        font-family: 'Roboto', sans-serif;
+    }
+
+    /* 🧱 Container tổng */
+    .accordion {
+        animation: fadeIn 0.6s ease;
+    }
+
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* 📦 Accordion item */
+    .accordion-item {
+        border: none;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+        .accordion-item:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+    /* 🟨 Header */
+    .accordion-button {
+        font-weight: 700;
+        color: white;
+        letter-spacing: 0.5px;
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: none !important;
+    }
+
+        .accordion-button.bg-warning {
+            background: linear-gradient(90deg, #ffcd39, #ffc107);
+        }
+
+        .accordion-button.bg-info {
+            background: linear-gradient(90deg, #0dcaf0, #4dd5ff);
+        }
+
+        .accordion-button i {
+            font-size: 1.2rem;
+        }
+
+    /* 📜 Nội dung */
+    .scrollable-list {
+        max-height: calc(6 * 2.8em);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+        transition: all 0.3s ease;
+    }
+
+    @@media (max-width: 768px) {
+        .scrollable-list {
+            max-height: calc(4 * 2.8em);
+        }
+    }
+
+    /* 🪶 Scrollbar */
+    .scrollable-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .scrollable-list::-webkit-scrollbar-thumb {
+        background-color: rgba(0, 0, 0, 0.15);
+        border-radius: 4px;
+    }
+
+    .scrollable-list:hover::-webkit-scrollbar-thumb {
+        background-color: rgba(0, 0, 0, 0.3);
+    }
+
+    /* 🎨 Item */
+    .list-group-item {
+        border: none;
+        background-color: transparent;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+    }
+
+        .list-group-item:hover {
+            background: rgba(255, 193, 7, 0.15);
+            transform: translateX(5px);
+            border-left: 3px solid #ffc107;
+        }
+
+    /* ✨ Active */
+    .active-link {
+        background-color: rgba(255, 193, 7, 0.25) !important;
+        font-weight: 700;
+        border-left: 4px solid #ffc107;
+        border-radius: 6px;
+    }
+
+    /* 🌀 Hiệu ứng trượt xuống mượt */
+    .accordion-collapse {
+        transition: all 0.4s ease;
+    }
+
+    /* 🧡 Hiệu ứng ánh sáng nhẹ khi hover */
+    .list-group-item:hover span {
+        color: #212529;
+        text-shadow: 0 0 3px rgba(255, 193, 7, 0.8);
+    }
+</style>
+
+<div class="accordion" id="accordionSidebar">
+
+    <!-- 🟡 THỂ LOẠI -->
+    <div class="accordion-item">
+        <h2 class="accordion-header" id="headingCategories">
+            <button class="accordion-button bg-warning text-white" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#collapseCategories"
+                    aria-expanded="true" aria-controls="collapseCategories">
+                <i class="bi bi-list"></i> THỂ LOẠI
+            </button>
+        </h2>
+
+        <!-- ❌ bỏ data-bs-parent để mở song song -->
+        <div id="collapseCategories" class="accordion-collapse collapse show"
+             aria-labelledby="headingCategories">
+            <div class="accordion-body p-0 scrollable-list">
+                <ul class="list-group list-group-flush">
+                    @foreach (var category in categories)
+                    {
+                        var activeClass = (currentCategoryId == category.Id) ? "active-link" : "";
+                        <li class="list-group-item @activeClass">
+                            <a asp-controller="Product" asp-action="Index"
+                               asp-route-categoryId="@category.Id"
+                               asp-route-brandId="@currentBrandId"
+                               class="text-decoration-none text-dark d-flex align-items-center w-100">
+                                <i class="bi bi-bookmark"></i>
+                                <span>@category.Name</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔵 NHÀ XUẤT BẢN -->
+    <div class="accordion-item">
+        <h2 class="accordion-header" id="headingBrands">
+            <button class="accordion-button bg-info text-white collapsed" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#collapseBrands"
+                    aria-expanded="true" aria-controls="collapseBrands">
+                <i class="bi bi-stars"></i> NHÀ XUẤT BẢN
+            </button>
+        </h2>
+
+        <!-- ❌ bỏ data-bs-parent -->
+        <div id="collapseBrands" class="accordion-collapse collapse show"
+             aria-labelledby="headingBrands">
+            <div class="accordion-body p-0 scrollable-list">
+                <ul class="list-group list-group-flush">
+                    @foreach (var brand in brands)
+                    {
+                        var activeBrand = (currentBrandId == brand.Id) ? "active-link" : "";
+                        <li class="list-group-item @activeBrand">
+                            <a asp-controller="Product" asp-action="Index"
+                               asp-route-brandId="@brand.Id"
+                               asp-route-categoryId="@currentCategoryId"
+                               class="text-decoration-none text-dark d-flex align-items-center w-100">
+                                <i class="bi bi-building"></i>
+                                <span>@brand.Name</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>

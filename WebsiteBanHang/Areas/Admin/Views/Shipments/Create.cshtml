@@ -1,0 +1,143 @@
+﻿@model ShipmentCreateVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Tạo vận đơn";
+    var carriers = (ViewBag.Carriers as List<Carrier>) ?? new List<Carrier>();
+}
+
+<h2 class="mb-3">Tạo vận đơn cho đơn #@Model.OrderId</h2>
+
+@if (!carriers.Any())
+{
+    <div class="alert alert-warning">
+        Chưa có hãng vận chuyển hoạt động. Hãy thêm ở mục <b>Carriers</b> (IsActive = true), rồi quay lại trang này.
+    </div>
+}
+
+<form asp-action="Create" method="post" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="OrderId" />
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Hãng vận chuyển</label>
+            <select asp-for="CarrierId" class="form-select"
+                    asp-items="@(new SelectList(carriers, "Id", "Name"))" required>
+                <option value="">-- Chọn hãng --</option>
+            </select>
+            <div class="invalid-feedback">Vui lòng chọn hãng vận chuyển.</div>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Người nhận</label>
+            <input asp-for="ToName" class="form-control" required />
+            <span asp-validation-for="ToName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">SĐT</label>
+            <input asp-for="ToPhone" class="form-control" />
+            <span asp-validation-for="ToPhone" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label">Địa chỉ</label>
+            <input asp-for="ToAddress" class="form-control" required />
+            <span class="form-text">* Nên ghi rõ số nhà, đường, phường/xã để định vị chính xác.</span>
+            <span asp-validation-for="ToAddress" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Tỉnh/TP</label>
+            <input asp-for="ToProvince" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Quận/Huyện</label>
+            <input asp-for="ToDistrict" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Phường/Xã</label>
+            <input asp-for="ToWard" class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Cân nặng (g)</label>
+            <input asp-for="WeightGram" class="form-control" inputmode="numeric" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Dài (cm)</label>
+            <input asp-for="LengthCm" class="form-control" inputmode="numeric" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Rộng (cm)</label>
+            <input asp-for="WidthCm" class="form-control" inputmode="numeric" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Cao (cm)</label>
+            <input asp-for="HeightCm" class="form-control" inputmode="numeric" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">COD (đ)</label>
+            <input asp-for="CodAmount" class="form-control" inputmode="numeric" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Phí ship (đ)</label>
+            <input asp-for="ShippingFee" class="form-control" inputmode="numeric" placeholder="Để trống để tự tính" />
+            <div class="form-text">Để trống → hệ thống tự tính theo cân nặng/kích thước & hãng.</div>
+        </div>
+    </div>
+
+    <hr />
+    <h5>Mặt hàng</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên</th>
+                    <th class="text-center">SL tối đa</th>
+                    <th style="width:140px">SL giao</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Items.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            @Model.Items[i].Name
+                            <input type="hidden" asp-for="Items[@i].Name" />
+                            <input type="hidden" asp-for="Items[@i].OrderDetailId" />
+                            <input type="hidden" asp-for="Items[@i].MaxQty" />
+                        </td>
+                        <td class="text-center">@Model.Items[i].MaxQty</td>
+                        <td>
+                            <input asp-for="Items[@i].Qty" class="form-control" inputmode="numeric" />
+                            <span asp-validation-for="Items[@i].Qty" class="text-danger"></span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Tạo vận đơn</button>
+        <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId"
+           class="btn btn-secondary">Quay lại đơn</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Bootstrap client-side validation (optional)
+        (function () {
+            'use strict';
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.from(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) { event.preventDefault(); event.stopPropagation(); }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+    </script>
+}

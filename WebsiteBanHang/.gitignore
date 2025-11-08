@@ -1,0 +1,30 @@
+# Build output folders
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.dbmdl
+*.jfm
+
+# Visual Studio
+.vs/
+.vscode/
+
+# ASP.NET Core
+appsettings.Development.json
+launchSettings.json
+
+# Logs, backups
+*.log
+*.bak
+
+# Publish
+/publish/
+/wwwroot/uploads/
+/wwwroot/images/temp/
+
+# SQLite or local db
+*.sqlite
+*.db

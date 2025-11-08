@@ -1,0 +1,64 @@
+﻿@model List<ShipmentListItemVM>
+@{
+    ViewData["Title"] = "Lô giao hàng";
+    int total = (int)ViewBag.Total; int page = (int)ViewBag.Page; int pageSize = (int)ViewBag.PageSize;
+    int pages = (int)Math.Ceiling((double)total / pageSize);
+    string status = ViewBag.Status as string ?? "";
+}
+<h2 class="mb-3">Lô giao hàng</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="status" class="form-select">
+            <option value="">-- Tất cả trạng thái --</option>
+            @foreach (var s in new[] { "Packing", "ReadyForPickup", "Transit", "Delivered", "Failed", "Returned" })
+            {
+                <option value="@s" selected="@(s == status)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Lọc</button></div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Shipment</th>
+            <th>Đơn hàng</th>
+            <th>Khách hàng</th>
+            <th>Hãng</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Phí ship</th>
+            <th class="text-end">COD</th>
+            <th>Ngày tạo</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var x in Model)
+        {
+            <tr>
+                <td>#@x.Id</td>
+                <td>#@x.OrderId</td>
+                <td>@x.Customer</td>
+                <td>@x.CarrierName</td>
+                <td><span class="badge bg-secondary">@x.Status</span></td>
+                <td class="text-end">@x.ShippingFee.ToString("N0") VND</td>
+                <td class="text-end">@x.CodAmount.ToString("N0") VND</td>
+                <td>@x.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@x.Id">Chi tiết</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<nav>
+    <ul class="pagination">
+        @for (int i = 1; i <= pages; i++)
+        {
+            <li class="page-item @(i == page ? "active" : "")">
+                <a class="page-link" href="@Url.Action("Index", new { page = i, pageSize, status })">@i</a>
+            </li>
+        }
+    </ul>
+</nav>
