@@ -1,0 +1,373 @@
+@import '_content/Microsoft.AspNetCore.Components.QuickGrid/Microsoft.AspNetCore.Components.QuickGrid.bundle.scp.css';
+
+/* _content/WebsiteBanHang/Areas/Admin/Views/Shared/_Layout.cshtml.rz.scp.css */
+ Reset cơ bản 
+[b-xy5n1xuuzf]::after,
+[b-xy5n1xuuzf]::before {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+a[b-xy5n1xuuzf] {
+    text-decoration: none;
+}
+
+li[b-xy5n1xuuzf] {
+    list-style: none;
+}
+
+h1[b-xy5n1xuuzf] {
+    font-weight: 600;
+    font-size: 1.5rem;
+}
+
+body[b-xy5n1xuuzf] {
+    font-family: 'Poppins', sans-serif;
+}
+
+ Wrapper chính 
+.wrapper[b-xy5n1xuuzf] {
+    display: flex;
+}
+
+.main[b-xy5n1xuuzf] {
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    transition: all 0.35s ease-in-out;
+    background-color: #fafbfe;
+}
+
+ Sidebar mặc định 
+#sidebar[b-xy5n1xuuzf] {
+    width: 70px;
+    min-width: 70px;
+    z-index: 1000;
+    transition: all 0.25s ease-in-out;
+    background-color: #0e2238;
+    display: flex;
+    flex-direction: column;
+}
+
+     Sidebar mở rộng 
+    #sidebar.expand[b-xy5n1xuuzf] {
+        width: 260px;
+        min-width: 260px;
+    }
+
+ Nút toggle 
+.toggle-btn[b-xy5n1xuuzf] {
+    background-color: transparent;
+    cursor: pointer;
+    border: 0;
+    padding: 1rem 1.5rem;
+}
+
+    .toggle-btn i[b-xy5n1xuuzf] {
+        font-size: 1.5rem;
+        color: #FFF;
+    }
+
+ Logo 
+.sidebar-logo[b-xy5n1xuuzf] {
+    margin: auto 0;
+}
+
+    .sidebar-logo a[b-xy5n1xuuzf] {
+        color: #FFF;
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+
+ Khi thu gọn: ẩn logo + span trong sidebar-link 
+#sidebar:not(.expand) .sidebar-logo[b-xy5n1xuuzf],
+#sidebar:not(.expand) a.sidebar-link span[b-xy5n1xuuzf],
+#sidebar:not(.expand) .sidebar-footer span[b-xy5n1xuuzf] {
+    display: none;
+}
+
+ Sidebar nav 
+.sidebar-nav[b-xy5n1xuuzf] {
+    padding: 2rem 0;
+    flex: 1 1 auto;
+}
+
+a.sidebar-link[b-xy5n1xuuzf] {
+    padding: 0.625rem 1.625rem;
+    color: #FFF;
+    display: block;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-link i[b-xy5n1xuuzf] {
+    font-size: 1.1rem;
+    margin-right: 0.75rem;
+}
+
+ Hover link 
+a.sidebar-link:hover[b-xy5n1xuuzf] {
+    background-color: rgba(255, 255, 255, 0.075);
+    border-left: 3px solid #3b7ddd;
+}
+
+ Item dropdown 
+.sidebar-item[b-xy5n1xuuzf] {
+    position: relative;
+}
+
+#sidebar:not(.expand) .sidebar-link[b-xy5n1xuuzf] {
+    text-align: center;
+    padding: 0.75rem 0;
+    justify-content: center;
+}
+
+    #sidebar:not(.expand) .sidebar-link i[b-xy5n1xuuzf] {
+        margin-right: 0;
+    }
+
+ Dropdown khi sidebar thu gọn 
+#sidebar:not(.expand) .sidebar-item .sidebar-dropdown[b-xy5n1xuuzf] {
+    position: absolute;
+    top: 0;
+    left: 70px;
+    background-color: #0e2238;
+    padding: 0;
+    min-width: 15rem;
+    display: none;
+}
+
+#sidebar:not(.expand) .sidebar-item:hover .has-dropdown + .sidebar-dropdown[b-xy5n1xuuzf] {
+    display: block;
+    max-height: 15em;
+    width: 100%;
+    opacity: 1;
+}
+
+ Icon dropdown 
+#sidebar.expand .sidebar-link[data-bs-toggle="collapse"][b-xy5n1xuuzf]::after {
+    border: solid;
+    border-width: 0 0.075rem 0.075rem 0;
+    content: "";
+    display: inline-block;
+    padding: 2px;
+    position: absolute;
+    right: 1.5rem;
+    top: 1.4rem;
+    transform: rotate(-135deg);
+    transition: all 0.2s ease-out;
+}
+
+#sidebar.expand .sidebar-link[data-bs-toggle="collapse"].collapsed[b-xy5n1xuuzf]::after {
+    transform: rotate(45deg);
+}
+
+ Footer 
+.sidebar-footer[b-xy5n1xuuzf] {
+    padding: 1rem 1.625rem;
+}
+
+    .sidebar-footer a[b-xy5n1xuuzf] {
+        color: #fff;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+    }
+
+        .sidebar-footer a i[b-xy5n1xuuzf] {
+            margin-right: 0.75rem;
+        }
+
+ Transition cho mọi thành phần 
+#sidebar[b-xy5n1xuuzf],
+#sidebar .sidebar-link[b-xy5n1xuuzf],
+#sidebar .sidebar-logo[b-xy5n1xuuzf],
+#sidebar .sidebar-footer[b-xy5n1xuuzf] {
+    transition: all 0.25s ease-in-out;
+}
+
+ Responsive (tuỳ chọn) 
+@media (max-width: 768px)[b-xy5n1xuuzf] {
+    #sidebar {
+        position: fixed;
+        height: 100%;
+        top: 0;
+        left: -260px;
+    }
+
+        #sidebar.expand[b-xy5n1xuuzf] {
+            left: 0;
+        }
+
+    .main[b-xy5n1xuuzf] {
+        margin-left: 0 !important;
+    }
+}
+/* _content/WebsiteBanHang/Views/Shared/_Layout.cshtml.rz.scp.css */
+.navbar-custom[b-hfwndec8lb] {
+    background-color: #ffd400;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+    .navbar-custom .navbar-brand[b-hfwndec8lb] {
+        font-weight: bold;
+        color: black !important;
+        font-size: 1.4rem;
+    }
+
+    .navbar-custom .nav-link[b-hfwndec8lb] {
+        color: black !important;
+        font-weight: 500;
+    }
+
+        .navbar-custom .nav-link:hover[b-hfwndec8lb] {
+            color: #0056b3 !important;
+        }
+
+.search-bar[b-hfwndec8lb] {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 50px;
+    padding: 10px;
+}
+
+.icon-links i[b-hfwndec8lb] {
+    font-size: 22px;
+    margin-left: 15px;
+    cursor: pointer;
+}
+
+.menu-category[b-hfwndec8lb] {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    background-color: #fff;
+    padding: 10px 0;
+    border-top: 1px solid #ddd;
+}
+
+    .menu-category a[b-hfwndec8lb] {
+        color: black;
+        font-weight: 500;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+    }
+
+    .menu-category i[b-hfwndec8lb] {
+        margin-right: 5px;
+        font-size: 18px;
+    }
+
+@media (max-width: 992px) {
+    .search-bar[b-hfwndec8lb] {
+        max-width: 300px;
+    }
+
+    .menu-category[b-hfwndec8lb] {
+        flex-wrap: wrap;
+        gap: 10px;
+        text-align: center;
+    }
+}
+
+.category-scroll[b-hfwndec8lb] {
+    background-color: #fff;
+    border-top: 1px solid #eee;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.category-wrapper[b-hfwndec8lb] {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.category-pill[b-hfwndec8lb] {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #f2f2f2;
+    border-radius: 20px;
+    font-weight: 500;
+    color: #000;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+    .category-pill:hover[b-hfwndec8lb] {
+        background-color: #ffd400;
+        color: #000;
+    }
+
+    .category-pill.active[b-hfwndec8lb] {
+        background-color: #ffd400;
+        color: #000;
+        font-weight: bold;
+    }
+
+html[b-hfwndec8lb], body[b-hfwndec8lb] {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+*[b-hfwndec8lb], *[b-hfwndec8lb]::before, *[b-hfwndec8lb]::after {
+    box-sizing: inherit;
+}
+
+body[b-hfwndec8lb] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main[b-hfwndec8lb] {
+    flex: 1 0 auto;
+}
+
+footer[b-hfwndec8lb] {
+    flex-shrink: 0;
+    background: #222;
+    color: #fff;
+    padding: 40px 0;
+    font-size: 18px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.card[b-hfwndec8lb] {
+    transition: all 0.3s ease;
+    border-radius: 10px;
+}
+
+    .card:hover[b-hfwndec8lb] {
+        transform: translateY(-5px);
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+.product-image[b-hfwndec8lb] {
+    height: 200px;
+    object-fit: contain;
+    padding: 10px;
+    background: #f8f9fa;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.product-price[b-hfwndec8lb] {
+    color: #dc3545;
+    font-weight: bold;
+    font-size: 18px;
+    margin-top: 8px;
+}
+
+

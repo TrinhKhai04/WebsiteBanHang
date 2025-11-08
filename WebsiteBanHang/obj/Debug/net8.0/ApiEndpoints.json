@@ -1,0 +1,18 @@
+[
+  {
+    "ContainingType": "WebsiteBanHang.Controllers.CouponApiController",
+    "Method": "Validate",
+    "RelativePath": "api/CouponApi/Validate",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "code",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  }
+]
